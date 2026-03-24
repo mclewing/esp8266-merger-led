@@ -1,0 +1,22 @@
+#pragma once
+
+// --- GitLab Defaults ---
+#define GITLAB_HOST_MAX   96
+#define GITLAB_TOKEN_MAX  128
+#define GITLAB_USER_MAX   32
+
+#define GITLAB_HOST_DEFAULT   ""
+#define GITLAB_TOKEN_DEFAULT  ""
+#define GITLAB_USER_DEFAULT   ""
+
+// Diese drei werden zur Laufzeit überschrieben (SPIFFS / WiFiManager)
+extern char gitlabHost[GITLAB_HOST_MAX];
+extern char gitlabToken[GITLAB_TOKEN_MAX];
+extern char gitlabUsername[GITLAB_USER_MAX];
+
+// --- WiFiManager Config-Portal (AP) ---
+static const char* wmApName = "GitLabMR-mergeruser";
+static const char* wmApPass = "12345678";   // >= 8 Zeichen!
+
+// --- DHCP Hostname im Ziel-WLAN (Station) ---
+static const char* deviceName = "gitlabmr-mergeruser";
