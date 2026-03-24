@@ -17,9 +17,7 @@ enum class MrError : uint8_t {
   None,
   Wifi,
   Http,
-  Header,     // X-Total fehlt/ungültig
-  Json,       // bleibt drin (für evtl. spätere Debug-Fallbacks)
-  NotArray    // bleibt drin
+  Header      // X-Total fehlt/ungültig
 };
 
 struct MrResult {
@@ -27,7 +25,6 @@ struct MrResult {
   MrError error = MrError::None;
 
   int httpCode = 0;            // nur sinnvoll bei Http-Fehlern
-  const char* jsonError = "";  // bleibt drin
 
   bool ok() const { return error == MrError::None; }
 };
@@ -408,8 +405,18 @@ MrResult getMRCount(const String& query) {
   MrResult r;
 
   if (WiFi.status() != WL_CONNECTED) {
-    r.error = MrError::Wifi;
-    return r;
+    Serial.println("WiFi lost, attempting reconnect...");
+    WiFi.reconnect();
+    unsigned long t = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - t < 10000) {
+      delay(200);
+    }
+    if (WiFi.status() != WL_CONNECTED) {
+      Serial.println("Reconnect failed.");
+      r.error = MrError::Wifi;
+      return r;
+    }
+    Serial.println("Reconnected.");
   }
 
   BearSSL::WiFiClientSecure client;
@@ -469,12 +476,6 @@ void printMrError(const MrResult& r) {
       break;
     case MrError::Header:
       Serial.println("Missing/invalid X-Total header");
-      break;
-    case MrError::Json:
-      Serial.printf("JSON parse error: %s\n", r.jsonError);
-      break;
-    case MrError::NotArray:
-      Serial.println("JSON is not an array!");
       break;
     default:
       Serial.println("None");
